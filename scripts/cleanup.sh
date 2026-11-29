@@ -121,7 +121,7 @@ write_step_summary() {
         "${REPORT_STATUS[$index]}" \
         "$(format_signed_kib "${REPORT_DELTA[$index]}")"
     done
-    printf '\n> Measurements use available KiB on `/` before and after each operation. They represent net filesystem changes, not exact deleted-file sizes.\n'
+    printf "\n> Measurements use available KiB on \`/\` before and after each operation. They represent net filesystem changes, not exact deleted-file sizes.\n"
   } >> "$GITHUB_STEP_SUMMARY"
 }
 

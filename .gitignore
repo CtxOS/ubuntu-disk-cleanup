@@ -1,0 +1,9 @@
+# Editor / OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Test artifacts
+coverage/
+*.log

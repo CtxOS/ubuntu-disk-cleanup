@@ -1,0 +1,55 @@
+name: Composite action integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    name: Smoke test on Ubuntu ${{ matrix.ubuntu }}
+    runs-on: ubuntu-${{ matrix.ubuntu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run action with cleanup disabled
+        id: disk
+        uses: ./
+        with:
+          android: false
+          dotnet: false
+          haskell: false
+          large-packages: false
+          remove-dotnet-packages: false
+          remove-browsers: false
+          remove-cloud-tools: false
+          remove-database-tools: false
+          remove-language-packages: false
+          remove-llvm: false
+          remove-graphics-packages: false
+          remove-unused-packages: false
+          apt-cache: false
+          docker-images: false
+          docker-build-cache: false
+          docker-volumes: false
+          tool-cache: false
+          swap-storage: false
+
+      - name: Verify action outputs
+        env:
+          SPACE_BEFORE: ${{ steps.disk.outputs.space-before-bytes }}
+          SPACE_AFTER: ${{ steps.disk.outputs.space-after-bytes }}
+          SPACE_GAINED: ${{ steps.disk.outputs.space-gained-bytes }}
+          SPACE_GAINED_MIB: ${{ steps.disk.outputs.space-gained-mib }}
+        run: |
+          [[ "${SPACE_BEFORE}" =~ ^[0-9]+$ ]]
+          [[ "${SPACE_AFTER}" =~ ^[0-9]+$ ]]
+          [[ "${SPACE_GAINED}" =~ ^-?[0-9]+$ ]]
+          [[ "${SPACE_GAINED_MIB}" =~ ^-?[0-9]+([.][0-9]+)?$ ]]
+          echo "Action outputs are populated."

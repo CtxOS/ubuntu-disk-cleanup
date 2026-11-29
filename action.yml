@@ -1,0 +1,123 @@
+name: "Free Disk Space (Ubuntu)"
+description: "A configurable GitHub Action to reclaim disk space on Ubuntu GitHub Actions runners."
+branding:
+  icon: "trash-2"
+  color: "green"
+
+inputs:
+  android:
+    description: "Remove the preinstalled Android SDK directory (/usr/local/lib/android)."
+    required: false
+    default: "true"
+  dotnet:
+    description: "Remove the preinstalled .NET SDK/runtime directory (/usr/share/dotnet)."
+    required: false
+    default: "true"
+  haskell:
+    description: "Remove the preinstalled GHC and GHCup directories."
+    required: false
+    default: "true"
+
+  large-packages:
+    description: "Legacy convenience switch: enable all package-removal categories and APT autoremove. Destructive; prefer individual switches."
+    required: false
+    default: "false"
+  remove-dotnet-packages:
+    description: "Remove installed ASP.NET Core and .NET APT packages."
+    required: false
+    default: "false"
+  remove-browsers:
+    description: "Remove installed Chrome and Firefox APT packages."
+    required: false
+    default: "false"
+  remove-cloud-tools:
+    description: "Remove installed Azure CLI, Google Cloud CLI/SDK, and PowerShell APT packages."
+    required: false
+    default: "false"
+  remove-database-tools:
+    description: "Remove installed MongoDB and MySQL APT packages."
+    required: false
+    default: "false"
+  remove-language-packages:
+    description: "Remove installed PHP and Mono APT packages."
+    required: false
+    default: "false"
+  remove-llvm:
+    description: "Remove installed LLVM, Clang, and LLD APT packages."
+    required: false
+    default: "false"
+  remove-graphics-packages:
+    description: "Remove the Mesa DRI graphics driver package. May affect browser or graphics tests."
+    required: false
+    default: "false"
+  remove-unused-packages:
+    description: "Run apt-get autoremove. Review this carefully on self-hosted runners."
+    required: false
+    default: "false"
+  apt-cache:
+    description: "Clear the local APT package cache."
+    required: false
+    default: "true"
+
+  docker-images:
+    description: "Remove unused Docker images (including tagged images not used by containers)."
+    required: false
+    default: "true"
+  docker-build-cache:
+    description: "Remove all unused Docker builder cache."
+    required: false
+    default: "false"
+  docker-volumes:
+    description: "Remove unused Docker volumes, including named volumes. Destructive; disabled by default."
+    required: false
+    default: "false"
+
+  tool-cache:
+    description: "Remove RUNNER_TOOL_CACHE. Later setup actions may need to download tools again."
+    required: false
+    default: "false"
+  swap-storage:
+    description: "Disable and remove only known runner swap files (/mnt/swapfile and /swapfile)."
+    required: false
+    default: "false"
+
+outputs:
+  space-before-bytes:
+    description: "Available bytes on the root filesystem before cleanup."
+    value: ${{ steps.cleanup.outputs.space-before-bytes }}
+  space-after-bytes:
+    description: "Available bytes on the root filesystem after cleanup."
+    value: ${{ steps.cleanup.outputs.space-after-bytes }}
+  space-gained-bytes:
+    description: "Net change in available bytes on the root filesystem (may be negative)."
+    value: ${{ steps.cleanup.outputs.space-gained-bytes }}
+  space-gained-mib:
+    description: "Net change in available MiB on the root filesystem (may be negative)."
+    value: ${{ steps.cleanup.outputs.space-gained-mib }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Clean up runner disk space
+      id: cleanup
+      shell: bash
+      env:
+        INPUT_ANDROID: ${{ inputs.android }}
+        INPUT_DOTNET: ${{ inputs.dotnet }}
+        INPUT_HASKELL: ${{ inputs.haskell }}
+        INPUT_LARGE_PACKAGES: ${{ inputs.large-packages }}
+        INPUT_REMOVE_DOTNET_PACKAGES: ${{ inputs.remove-dotnet-packages }}
+        INPUT_REMOVE_BROWSERS: ${{ inputs.remove-browsers }}
+        INPUT_REMOVE_CLOUD_TOOLS: ${{ inputs.remove-cloud-tools }}
+        INPUT_REMOVE_DATABASE_TOOLS: ${{ inputs.remove-database-tools }}
+        INPUT_REMOVE_LANGUAGE_PACKAGES: ${{ inputs.remove-language-packages }}
+        INPUT_REMOVE_LLVM: ${{ inputs.remove-llvm }}
+        INPUT_REMOVE_GRAPHICS_PACKAGES: ${{ inputs.remove-graphics-packages }}
+        INPUT_REMOVE_UNUSED_PACKAGES: ${{ inputs.remove-unused-packages }}
+        INPUT_APT_CACHE: ${{ inputs.apt-cache }}
+        INPUT_DOCKER_IMAGES: ${{ inputs.docker-images }}
+        INPUT_DOCKER_BUILD_CACHE: ${{ inputs.docker-build-cache }}
+        INPUT_DOCKER_VOLUMES: ${{ inputs.docker-volumes }}
+        INPUT_TOOL_CACHE: ${{ inputs.tool-cache }}
+        INPUT_SWAP_STORAGE: ${{ inputs.swap-storage }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/cleanup.sh"

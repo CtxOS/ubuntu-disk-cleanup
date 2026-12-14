@@ -1,8 +1,15 @@
 #!/usr/bin/env bats
 
 setup() {
+  test_tmpdir="${BATS_TEST_TMPDIR:-$(mktemp -d)}"
   # shellcheck source=../scripts/lib/common.sh
   source "$BATS_TEST_DIRNAME/../scripts/lib/common.sh"
+}
+
+teardown() {
+  if [[ -z "${BATS_TEST_TMPDIR:-}" ]]; then
+    rm -rf -- "$test_tmpdir"
+  fi
 }
 
 @test "format_kib converts KiB to IEC bytes" {
@@ -58,16 +65,16 @@ setup() {
 }
 
 @test "safe_remove_tree rejects symlinks" {
-  local target="$BATS_TEST_TMPDIR/linked-dir"
-  mkdir -p "$BATS_TEST_TMPDIR/real-dir"
-  ln -s "$BATS_TEST_TMPDIR/real-dir" "$target"
+  local target="$test_tmpdir/linked-dir"
+  mkdir -p "$test_tmpdir/real-dir"
+  ln -s "$test_tmpdir/real-dir" "$target"
   run safe_remove_tree "$target"
   [ "$status" -ne 0 ]
-  [ -d "$BATS_TEST_TMPDIR/real-dir" ]
+  [ -d "$test_tmpdir/real-dir" ]
 }
 
 @test "safe_remove_tree treats missing directories as already clean" {
-  run safe_remove_tree "$BATS_TEST_TMPDIR/does-not-exist"
+  run safe_remove_tree "$test_tmpdir/does-not-exist"
   [ "$status" -eq 0 ]
 }
 
